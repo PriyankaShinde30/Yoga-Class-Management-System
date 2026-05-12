@@ -1,0 +1,17 @@
+node_modules
+.expo
+.env
+.cache
+dist
+build
+npm-debug.log
+android
+ios
+
+backend/node_modules
+backend/.env
+
+yoga-class-app/node_modules
+yoga-class-app/.expo
+yoga-class-app/dist
+yoga-class-app/web-build
