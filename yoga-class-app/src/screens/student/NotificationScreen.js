@@ -106,7 +106,7 @@ export default function NotificationScreen() {
           scrollEnabled={false}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Ionicons name="notifications-off" size={70} color="#ccc" />
+              <Ionicons name="notifications-outline" size={70} color="#ccc" />
 
               <Text style={styles.empty}>No notifications yet</Text>
             </View>

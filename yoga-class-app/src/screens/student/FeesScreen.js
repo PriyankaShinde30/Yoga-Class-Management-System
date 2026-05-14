@@ -27,6 +27,8 @@ export default function FeesScreen() {
     try {
       const res = await API.get("/fees/my");
 
+      console.log(res.data);
+
       setFees(res.data);
     } catch (err) {
       console.log(err.response?.data || err.message);
@@ -96,11 +98,9 @@ export default function FeesScreen() {
 
       <FlatList
         data={fees}
-        keyExtractor={(item) => item.fees_id.toString()}
+        keyExtractor={(item) => item.payment_id.toString()}
         scrollEnabled={false}
         renderItem={({ item }) => {
-          const dueDate = new Date(item.due_date);
-
           return (
             <View style={styles.card}>
               {/* LEFT */}
@@ -135,23 +135,26 @@ export default function FeesScreen() {
                     marginLeft: 14,
                   }}
                 >
-                  <Text style={styles.month}>
-                    {dueDate.toLocaleDateString("en-US", {
-                      month: "long",
+                  {/* BATCH NAME */}
 
-                      year: "numeric",
-                    })}
+                  <Text style={styles.month}>
+                    {item.batch_name || "No Batch"}
                   </Text>
+
+                  {/* AMOUNT */}
 
                   <Text style={styles.amount}>₹{item.amount}</Text>
 
-                  <Text style={styles.due}>
-                    Due{" "}
-                    {dueDate.toLocaleDateString("en-GB", {
-                      day: "numeric",
+                  {/* DATE */}
 
-                      month: "short",
-                    })}
+                  <Text style={styles.due}>
+                    {item.payment_status === "verified"
+                      ? `Paid on ${new Date(
+                          item.paid_at || item.payment_date,
+                        ).toLocaleDateString()}`
+                      : `Created on ${new Date(
+                          item.payment_date,
+                        ).toLocaleDateString()}`}
                   </Text>
                 </View>
               </View>

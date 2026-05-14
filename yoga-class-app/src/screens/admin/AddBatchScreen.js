@@ -14,6 +14,7 @@ export default function AddBatchScreen({ navigation }) {
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [capacity, setCapacity] = useState("");
+  const [monthlyFee, setMonthlyFee] = useState("");
 
   const handleAdd = async () => {
     try {
@@ -22,6 +23,7 @@ export default function AddBatchScreen({ navigation }) {
         start_time: start,
         end_time: end,
         max_capacity: capacity,
+        monthly_fee: Number(monthlyFee),
       });
 
       Alert.alert("Success", "Batch added");
@@ -57,7 +59,12 @@ export default function AddBatchScreen({ navigation }) {
         style={styles.input}
         onChangeText={setCapacity}
       />
-
+      <TextInput
+        placeholder="Monthly Fee"
+        style={styles.input}
+        keyboardType="numeric"
+        onChangeText={setMonthlyFee}
+      />
       <TouchableOpacity style={styles.btn} onPress={handleAdd}>
         <Text style={styles.btnText}>Save</Text>
       </TouchableOpacity>

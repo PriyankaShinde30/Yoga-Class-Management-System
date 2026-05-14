@@ -160,6 +160,17 @@ export default function StudentsScreen({ navigation }) {
         contentContainerStyle={{
           paddingBottom: 30,
         }}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Ionicons name="people-outline" size={70} color="#bbb" />
+
+            <Text style={styles.emptyTitle}>No Students Yet</Text>
+
+            <Text style={styles.emptySubtitle}>
+              Your student records will appear here.
+            </Text>
+          </View>
+        }
         renderItem={({ item }) => (
           <View style={styles.card}>
             {/* TOP SECTION */}
@@ -523,5 +534,36 @@ const styles = StyleSheet.create({
     color: "#F44336",
 
     fontWeight: "bold",
+  },
+  emptyContainer: {
+    alignItems: "center",
+
+    justifyContent: "center",
+
+    marginTop: 80,
+
+    paddingHorizontal: 30,
+  },
+
+  emptyTitle: {
+    fontSize: 22,
+
+    fontWeight: "bold",
+
+    color: "#444",
+
+    marginTop: 18,
+  },
+
+  emptySubtitle: {
+    textAlign: "center",
+
+    color: "#888",
+
+    fontSize: 15,
+
+    marginTop: 8,
+
+    lineHeight: 22,
   },
 });

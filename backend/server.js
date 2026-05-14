@@ -1,6 +1,7 @@
 require("dotenv").config();
 require("./cron/attendanceCron");
 require("./cron/notificationCron");
+require("./cron/monthlyFeeCron");
 
 const express = require("express");
 const cors = require("cors");

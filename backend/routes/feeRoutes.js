@@ -3,7 +3,7 @@ const router = express.Router();
 
 const {
   createFee,
-  getAllStudentFees,
+  getFees,
   markFeePaid,
   getStudentFees,
 } = require("../controllers/feeController");
@@ -19,7 +19,7 @@ const roleMiddleware = require("../middleware/roleMiddleware");
 router.post("/", authMiddleware, roleMiddleware("admin"), createFee);
 
 // ALL STUDENT FEES
-router.get("/", authMiddleware, roleMiddleware("admin"), getAllStudentFees);
+router.get("/", authMiddleware, roleMiddleware("admin"), getFees);
 
 // VERIFY PAYMENT
 router.post("/pay", authMiddleware, roleMiddleware("admin"), markFeePaid);

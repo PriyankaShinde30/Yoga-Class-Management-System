@@ -19,6 +19,8 @@ export default function AdminDashboard({ navigation }) {
     totalStudents: 0,
     totalBatches: 0,
     totalFees: 0,
+    pendingFees: 0,
+    todayAttendance: 0,
     attendancePercent: 0,
   });
 
@@ -48,6 +50,8 @@ export default function AdminDashboard({ navigation }) {
         <Text style={styles.welcome}>Welcome Back 👋</Text>
 
         <Text style={styles.title}>Yoga Admin Dashboard</Text>
+
+        <Text style={styles.subtitle}>Manage your yoga center efficiently</Text>
       </LinearGradient>
 
       {/* STATS */}
@@ -56,7 +60,7 @@ export default function AdminDashboard({ navigation }) {
         {/* STUDENTS */}
 
         <View style={styles.card}>
-          <Ionicons name="people" size={34} color="#4CAF50" />
+          <Ionicons name="people" size={30} color="#4CAF50" />
 
           <Text style={styles.cardValue}>{stats.totalStudents}</Text>
 
@@ -66,32 +70,56 @@ export default function AdminDashboard({ navigation }) {
         {/* BATCHES */}
 
         <View style={styles.card}>
-          <Ionicons name="layers" size={34} color="#FF9800" />
+          <Ionicons name="layers" size={30} color="#FF9800" />
 
           <Text style={styles.cardValue}>{stats.totalBatches}</Text>
 
           <Text style={styles.cardLabel}>Batches</Text>
         </View>
 
-        {/* FEES */}
+        {/* TODAY ATTENDANCE */}
 
         <View style={styles.card}>
-          <Ionicons name="card" size={34} color="#2196F3" />
+          <Ionicons name="checkmark-circle" size={30} color="#2196F3" />
 
-          <Text style={styles.cardValue}>₹{stats.totalFees}</Text>
+          <Text style={styles.cardValue}>{stats.todayAttendance}</Text>
 
-          <Text style={styles.cardLabel}>Fees Collected</Text>
+          <Text style={styles.cardLabel}>Present Today</Text>
         </View>
 
         {/* ATTENDANCE */}
 
         <View style={styles.card}>
-          <Ionicons name="checkmark-circle" size={34} color="#9C27B0" />
+          <Ionicons name="stats-chart" size={30} color="#9C27B0" />
 
           <Text style={styles.cardValue}>{stats.attendancePercent}%</Text>
 
           <Text style={styles.cardLabel}>Attendance</Text>
         </View>
+      </View>
+
+      {/* FINANCE CARD */}
+
+      <View style={styles.financeCard}>
+        <View>
+          <Text style={styles.financeLabel}>Fees Collected</Text>
+
+          <Text style={styles.financeValue}>₹{stats.totalFees}</Text>
+        </View>
+
+        <Ionicons name="wallet" size={40} color="#fff" />
+      </View>
+
+      {/* PENDING CARD */}
+
+      <View style={styles.pendingCard}>
+        <View>
+          <Text style={styles.pendingLabel}>Pending Fees</Text>
+
+          <Text style={styles.pendingValue}>₹{stats.pendingFees}</Text>
+        </View>
+
+        <Ionicons name="alert-circle" size={40} color="#fff" />
       </View>
 
       {/* QUICK ACTIONS */}
@@ -119,27 +147,28 @@ export default function AdminDashboard({ navigation }) {
   );
 }
 
-// ====================================
-// STYLES
-// ====================================
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+
     backgroundColor: "#f5f7f4",
   },
 
   header: {
     paddingTop: 70,
+
     paddingBottom: 40,
+
     paddingHorizontal: 24,
 
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
+    borderBottomLeftRadius: 34,
+
+    borderBottomRightRadius: 34,
   },
 
   welcome: {
     color: "#fff",
+
     fontSize: 18,
   },
 
@@ -147,18 +176,29 @@ const styles = StyleSheet.create({
     color: "#fff",
 
     fontSize: 32,
+
     fontWeight: "bold",
 
-    marginTop: 10,
+    marginTop: 8,
+  },
+
+  subtitle: {
+    color: "#E8F5E9",
+
+    marginTop: 8,
+
+    fontSize: 15,
   },
 
   statsGrid: {
     flexDirection: "row",
+
     flexWrap: "wrap",
 
     justifyContent: "space-between",
 
     padding: 16,
+
     marginTop: -30,
   },
 
@@ -169,65 +209,150 @@ const styles = StyleSheet.create({
 
     borderRadius: 24,
 
-    padding: 20,
+    padding: 22,
 
     marginBottom: 16,
 
     alignItems: "center",
 
     shadowColor: "#000",
-    shadowOpacity: 0.08,
+
+    shadowOpacity: 0.06,
+
     shadowRadius: 10,
+
     elevation: 4,
   },
 
   cardValue: {
     fontSize: 26,
+
     fontWeight: "bold",
 
-    marginTop: 10,
-
     color: "#222",
+
+    marginTop: 12,
   },
 
   cardLabel: {
     color: "#777",
 
-    marginTop: 5,
+    marginTop: 6,
 
-    fontSize: 15,
+    fontSize: 14,
+  },
+
+  financeCard: {
+    backgroundColor: "#4CAF50",
+
+    marginHorizontal: 20,
+
+    borderRadius: 26,
+
+    padding: 24,
+
+    flexDirection: "row",
+
+    justifyContent: "space-between",
+
+    alignItems: "center",
+
+    marginTop: 10,
+  },
+
+  financeLabel: {
+    color: "#E8F5E9",
+
+    fontSize: 16,
+  },
+
+  financeValue: {
+    color: "#fff",
+
+    fontSize: 34,
+
+    fontWeight: "bold",
+
+    marginTop: 8,
+  },
+
+  pendingCard: {
+    backgroundColor: "#4CAF50",
+
+    marginHorizontal: 20,
+
+    borderRadius: 26,
+
+    padding: 24,
+
+    flexDirection: "row",
+
+    justifyContent: "space-between",
+
+    alignItems: "center",
+
+    marginTop: 18,
+  },
+
+  pendingLabel: {
+    color: "#FFF3E0",
+
+    fontSize: 16,
+  },
+
+  pendingValue: {
+    color: "#fff",
+
+    fontSize: 34,
+
+    fontWeight: "bold",
+
+    marginTop: 8,
   },
 
   sectionTitle: {
-    fontSize: 22,
+    fontSize: 24,
+
     fontWeight: "bold",
 
+    marginTop: 30,
+
+    marginBottom: 16,
+
     marginHorizontal: 20,
-    marginTop: 10,
-    marginBottom: 15,
   },
 
   actionButton: {
+    backgroundColor: "#fff",
+
+    marginHorizontal: 20,
+
+    marginBottom: 16,
+
+    borderRadius: 22,
+
+    padding: 20,
+
     flexDirection: "row",
 
     alignItems: "center",
 
-    backgroundColor: "#4CAF50",
+    shadowColor: "#000",
 
-    marginHorizontal: 20,
-    marginBottom: 15,
+    shadowOpacity: 0.04,
 
-    padding: 18,
+    shadowRadius: 8,
 
-    borderRadius: 18,
+    elevation: 3,
   },
 
   actionText: {
-    color: "#fff",
+    fontSize: 17,
 
-    fontSize: 18,
-    fontWeight: "bold",
+    fontWeight: "600",
 
     marginLeft: 14,
+
+    color: "#222",
   },
 });

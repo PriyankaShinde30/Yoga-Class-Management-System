@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Alert,
   ScrollView,
+  ActivityIndicator,
 } from "react-native";
 
 import * as Location from "expo-location";
@@ -20,6 +21,9 @@ import API from "../../services/api";
 
 export default function AttendanceScreen() {
   const [attendance, setAttendance] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const [marking, setMarking] = useState(false);
 
   const [attendancePercent, setAttendancePercent] = useState(0);
 
@@ -30,6 +34,7 @@ export default function AttendanceScreen() {
   const fetchAttendance = async () => {
     try {
       const res = await API.get("/attendance");
+      setLoading(true);
 
       setAttendance(res.data);
 
@@ -43,9 +48,13 @@ export default function AttendanceScreen() {
         const percent = Math.round((presentCount / res.data.length) * 100);
 
         setAttendancePercent(percent);
+      } else {
+        setAttendancePercent(0);
       }
     } catch (err) {
       console.log(err.response?.data || err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -55,13 +64,18 @@ export default function AttendanceScreen() {
 
   const markAttendance = async () => {
     try {
+      // LOCATION PERMISSION
+      setMarking(true);
+
       const { status } = await Location.requestForegroundPermissionsAsync();
 
       if (status !== "granted") {
-        Alert.alert("Permission denied");
+        Alert.alert("Permission Denied", "Location permission is required.");
 
         return;
       }
+
+      // GET CURRENT LOCATION
 
       const location = await Location.getCurrentPositionAsync({});
 
@@ -69,22 +83,60 @@ export default function AttendanceScreen() {
 
       const longitude = location.coords.longitude;
 
+      // API CALL
+
       const res = await API.post("/attendance/mark", {
         latitude,
         longitude,
       });
 
-      Alert.alert("Attendance", res.data.message);
+      Alert.alert("Attendance Marked ✅", "You are inside yoga center radius.");
 
       fetchAttendance();
     } catch (err) {
-      Alert.alert(
-        "Attendance",
+      const message = err.response?.data?.message;
 
-        err.response?.data?.message || "Failed to mark attendance",
-      );
+      // TOO FAR
+
+      if (message === "You are too far from yoga center") {
+        Alert.alert(
+          "Outside Allowed Area",
+          "You are not inside the yoga center radius.",
+        );
+
+        return;
+      }
+
+      // TIME RESTRICTION
+
+      if (message === "Attendance allowed only between 6 AM and 9 AM") {
+        Alert.alert(
+          "Attendance Closed",
+          "Attendance can only be marked between 6 AM and 9 AM.",
+        );
+
+        return;
+      }
+
+      // DUPLICATE
+
+      if (message === "Already marked today") {
+        Alert.alert("Attendance", "You already marked attendance today.");
+
+        return;
+      }
+
+      // DEFAULT
+
+      Alert.alert("Attendance Failed", message || "Something went wrong");
+    } finally {
+      setMarking(false);
     }
   };
+
+  // ====================================
+  // LOAD DATA
+  // ====================================
 
   useEffect(() => {
     fetchAttendance();
@@ -116,10 +168,24 @@ export default function AttendanceScreen() {
 
       {/* MARK BUTTON */}
 
-      <TouchableOpacity style={styles.markBtn} onPress={markAttendance}>
+      <TouchableOpacity
+        style={[
+          styles.markBtn,
+
+          marking && {
+            opacity: 0.7,
+          },
+        ]}
+        onPress={markAttendance}
+        disabled={marking}
+      >
         <Ionicons name="location" size={24} color="#fff" />
 
-        <Text style={styles.markBtnText}>Mark Today Attendance</Text>
+        {marking ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={styles.markBtnText}>Mark Today Attendance</Text>
+        )}
       </TouchableOpacity>
 
       {/* HISTORY */}
@@ -130,9 +196,29 @@ export default function AttendanceScreen() {
         data={attendance}
         keyExtractor={(item) => item.attendance_id.toString()}
         scrollEnabled={false}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Ionicons name="calendar-outline" size={70} color="#bbb" />
+
+            <Text style={styles.emptyTitle}>No Attendance Yet</Text>
+
+            <Text style={styles.emptySubtitle}>
+              Your attendance records will appear here.
+            </Text>
+          </View>
+        }
         renderItem={({ item }) => {
           const date = new Date(item.date);
 
+          if (loading) {
+            return (
+              <View style={styles.loader}>
+                <ActivityIndicator size="large" color="#4CAF50" />
+
+                <Text style={styles.loadingText}>Loading attendance...</Text>
+              </View>
+            );
+          }
           return (
             <View style={styles.card}>
               {/* LEFT */}
@@ -409,5 +495,53 @@ const styles = StyleSheet.create({
 
   absent: {
     backgroundColor: "#f8d7da",
+  },
+  emptyContainer: {
+    alignItems: "center",
+
+    justifyContent: "center",
+
+    marginTop: 80,
+
+    paddingHorizontal: 30,
+  },
+
+  emptyTitle: {
+    fontSize: 22,
+
+    fontWeight: "bold",
+
+    color: "#444",
+
+    marginTop: 18,
+  },
+
+  emptySubtitle: {
+    textAlign: "center",
+
+    color: "#888",
+
+    fontSize: 15,
+
+    marginTop: 8,
+
+    lineHeight: 22,
+  },
+  loader: {
+    flex: 1,
+
+    justifyContent: "center",
+
+    alignItems: "center",
+
+    backgroundColor: "#f5f7f4",
+  },
+
+  loadingText: {
+    marginTop: 14,
+
+    color: "#666",
+
+    fontSize: 16,
   },
 });

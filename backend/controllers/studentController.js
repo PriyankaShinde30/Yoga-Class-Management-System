@@ -114,8 +114,10 @@ exports.deactivateStudent = (req, res) => {
 
   const query = `
     UPDATE users
-    SET is_active = FALSE
-    WHERE user_id = ?
+SET
+  is_active = FALSE,
+  batch_id = NULL
+WHERE user_id = ?
   `;
 
   db.query(query, [id], (err, result) => {

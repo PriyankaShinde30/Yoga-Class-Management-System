@@ -42,6 +42,15 @@ exports.getDashboardAnalytics = async (req, res) => {
       WHERE payment_status != 'verified'
     `;
 
+    // TODAY ATTENDANCE
+
+    const todayAttendanceQuery = `
+      SELECT COUNT(*) AS todayAttendance
+      FROM attendance
+      WHERE date = CURDATE()
+      AND status = 'present'
+    `;
+
     // ATTENDANCE %
 
     const attendanceQuery = `
@@ -85,23 +94,33 @@ exports.getDashboardAnalytics = async (req, res) => {
               });
             }
 
-            db.query(attendanceQuery, (err5, attendance) => {
+            db.query(todayAttendanceQuery, (err5, todayAttendance) => {
               if (err5) {
                 return res.status(500).json({
                   error: err5.message,
                 });
               }
 
-              res.json({
-                totalStudents: students[0].totalStudents,
+              db.query(attendanceQuery, (err6, attendance) => {
+                if (err6) {
+                  return res.status(500).json({
+                    error: err6.message,
+                  });
+                }
 
-                totalBatches: batches[0].totalBatches,
+                res.json({
+                  totalStudents: students[0].totalStudents,
 
-                totalFees: fees[0].totalFees,
+                  totalBatches: batches[0].totalBatches,
 
-                pendingFees: pending[0].pendingFees,
+                  totalFees: fees[0].totalFees,
 
-                attendancePercent: attendance[0]?.attendancePercent || 0,
+                  pendingFees: pending[0].pendingFees,
+
+                  todayAttendance: todayAttendance[0].todayAttendance,
+
+                  attendancePercent: attendance[0]?.attendancePercent || 0,
+                });
               });
             });
           });
