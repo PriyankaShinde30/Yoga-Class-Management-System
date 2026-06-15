@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import Toast from "react-native-toast-message";
 
 import {
   View,
@@ -90,7 +91,11 @@ export default function AttendanceScreen() {
         longitude,
       });
 
-      Alert.alert("Attendance Marked ✅", "You are inside yoga center radius.");
+      Toast.show({
+        type: "success",
+        text1: "Attendance Marked ✅",
+        text2: "You are inside yoga center radius.",
+      });
 
       fetchAttendance();
     } catch (err) {
@@ -121,14 +126,22 @@ export default function AttendanceScreen() {
       // DUPLICATE
 
       if (message === "Already marked today") {
-        Alert.alert("Attendance", "You already marked attendance today.");
+        Toast.show({
+          type: "error",
+          text1: "Attendance Failed",
+          text2: "You already marked attendance today.",
+        });
 
         return;
       }
 
       // DEFAULT
 
-      Alert.alert("Attendance Failed", message || "Something went wrong");
+      Toast.show({
+        type: "error",
+        text1: "Attendance Failed",
+        text2: message || "Something went wrong",
+      });
     } finally {
       setMarking(false);
     }

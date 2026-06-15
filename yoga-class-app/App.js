@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import AppNavigator from "./src/navigation/AppNavigator";
+import Toast from "react-native-toast-message";
 
 import * as Notifications from "expo-notifications";
 import * as Device from "expo-device";
@@ -24,7 +25,12 @@ export default function App() {
   // UI
   // ====================================
 
-  return <AppNavigator />;
+  return (
+    <>
+      <AppNavigator />
+      <Toast />
+    </>
+  );
 }
 
 // ====================================

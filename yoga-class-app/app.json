@@ -41,16 +41,22 @@
         }
       ],
       [
-    "expo-notifications",
-    {
-      "icon": "./assets/images/icon.png",
-      "color": "#4CAF50"
-    }
-  ]
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#4CAF50"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "9202b9f8-f8b9-4a42-80f5-2a22fe9545ac"
+      }
     }
   }
 }
